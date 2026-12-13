@@ -1,0 +1,541 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Alarm Sholat — Masjid Al Jabbar</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+        }
+
+        body {
+            background: linear-gradient(180deg, #0b3b36 0%, #051d1b 100%);
+            color: #f8fafc;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            padding: 16px;
+        }
+
+        .app {
+            width: 100%;
+            max-width: 460px;
+            background: rgba(9, 41, 38, 0.95);
+            border: 1px solid rgba(234, 179, 8, 0.4);
+            border-radius: 22px;
+            overflow: hidden;
+            box-shadow: 0 18px 40px rgba(0, 0, 0, 0.5);
+            align-self: flex-start;
+        }
+
+        .top {
+            background: linear-gradient(160deg, #0f766e, #062c29);
+            padding: 20px 18px 0;
+            text-align: center;
+            border-bottom: 1px solid rgba(234, 179, 8, 0.35);
+        }
+
+        .tag {
+            font-size: 0.72rem;
+            letter-spacing: 1.4px;
+            text-transform: uppercase;
+            color: #fde047;
+            margin-bottom: 4px;
+        }
+
+        h1 {
+            font-size: 1.15rem;
+            font-weight: 600;
+            margin-bottom: 6px;
+        }
+
+        #jam {
+            font-size: 2.7rem;
+            font-weight: 800;
+            letter-spacing: 2px;
+            font-variant-numeric: tabular-nums;
+            color: #ffffff;
+        }
+
+        #tanggal {
+            font-size: 0.85rem;
+            color: #cbd5e1;
+            margin-top: 2px;
+        }
+
+        #hitungMundur {
+            margin: 12px 0 10px;
+            padding: 9px 12px;
+            border-radius: 12px;
+            background: rgba(0, 0, 0, 0.25);
+            border: 1px solid rgba(253, 224, 71, 0.3);
+            color: #fef08a;
+            font-size: 0.88rem;
+        }
+
+        .siluet {
+            width: 100%;
+            height: 64px;
+            display: block;
+        }
+
+        .panel {
+            padding: 14px 18px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .baris-tombol {
+            display: flex;
+            gap: 8px;
+        }
+
+        button {
+            flex: 1;
+            padding: 11px;
+            border: none;
+            border-radius: 11px;
+            font-weight: 700;
+            font-size: 0.86rem;
+            cursor: pointer;
+        }
+
+        #btnAktif {
+            background: #14b8a6;
+            color: #04201e;
+        }
+
+        #btnAktif.aktif {
+            background: #22c55e;
+            color: #052e16;
+        }
+
+        #btnTes {
+            background: #eab308;
+            color: #1c1917;
+        }
+
+        #btnStop {
+            display: none;
+            background: #ef4444;
+            color: #ffffff;
+        }
+
+        #status {
+            font-size: 0.8rem;
+            text-align: center;
+            color: #fde047;
+            min-height: 18px;
+        }
+
+        .geser-box {
+            background: rgba(234, 179, 8, 0.1);
+            border: 1px solid rgba(234, 179, 8, 0.3);
+            border-radius: 12px;
+            padding: 10px 12px;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .geser-atas {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 0.8rem;
+            font-weight: 600;
+            color: #fef08a;
+        }
+
+        #btnReset {
+            flex: none;
+            padding: 5px 9px;
+            font-size: 0.72rem;
+            background: rgba(254, 240, 138, 0.2);
+            color: #fef08a;
+            border: 1px solid rgba(254, 240, 138, 0.4);
+            border-radius: 8px;
+        }
+
+        input[type="range"] {
+            width: 100%;
+            accent-color: #eab308;
+        }
+
+        .daftar {
+            padding: 8px 18px;
+        }
+
+        .item-sholat {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 12px 0;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+        }
+
+        .item-sholat:last-child {
+            border-bottom: none;
+        }
+
+        .nama-sholat {
+            font-weight: 700;
+            font-size: 1rem;
+        }
+
+        .ket-sholat {
+            font-size: 0.72rem;
+            color: #94a3b8;
+        }
+
+        .aksi-sholat {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        input[type="time"] {
+            padding: 6px 8px;
+            border-radius: 8px;
+            border: 1px solid rgba(234, 179, 8, 0.45);
+            background: #041d1b;
+            color: #ffffff;
+            font-weight: 700;
+            color-scheme: dark;
+        }
+
+        input[type="checkbox"] {
+            width: 20px;
+            height: 20px;
+            accent-color: #14b8a6;
+            cursor: pointer;
+        }
+
+        .audio-box {
+            padding: 14px 18px 18px;
+            background: rgba(4, 24, 22, 0.7);
+            border-top: 1px solid rgba(234, 179, 8, 0.25);
+            font-size: 0.8rem;
+        }
+
+        .audio-box label {
+            display: block;
+            color: #fde047;
+            font-weight: 600;
+            margin-bottom: 6px;
+        }
+
+        input[type="file"] {
+            width: 100%;
+            color: #cbd5e1;
+            font-size: 0.75rem;
+        }
+    </style>
+</head>
+<body>
+<div class="app">
+    <div class="top">
+        <div class="tag">Masjid Raya Al Jabbar</div>
+        <h1>Jam & Alarm Sholat</h1>
+        <div id="jam">00:00:00</div>
+        <div id="tanggal">-</div>
+        <div id="hitungMundur">Memuat jadwal...</div>
+
+        <svg class="siluet" viewBox="0 0 460 64" preserveAspectRatio="none" aria-hidden="true">
+            <rect x="38" y="14" width="7" height="50" fill="#041c1a" stroke="#fde047" stroke-opacity="0.35"/>
+            <polygon points="41.5,4 35,14 48,14" fill="#eab308"/>
+            <rect x="415" y="14" width="7" height="50" fill="#041c1a" stroke="#fde047" stroke-opacity="0.35"/>
+            <polygon points="418.5,4 412,14 425,14" fill="#eab308"/>
+            <polygon points="145,64 185,26 230,10 275,26 315,64" fill="#062f2c" stroke="#fde047" stroke-opacity="0.55"/>
+            <line x1="230" y1="2" x2="230" y2="10" stroke="#fef08a" stroke-width="1.6"/>
+            <rect x="0" y="59" width="460" height="5" fill="#031413"/>
+        </svg>
+    </div>
+
+    <div class="panel">
+        <div class="baris-tombol">
+            <button id="btnAktif" type="button" onclick="toggleAktif()">Aktifkan Alarm</button>
+            <button id="btnTes" type="button" onclick="bunyikanAlarm('Tes Suara')">Tes Bunyi</button>
+        </div>
+        <button id="btnStop" type="button" onclick="matikanAlarm()">Matikan Suara</button>
+        <div id="status">Klik "Aktifkan Alarm" atau "Tes Bunyi"</div>
+
+        <div class="geser-box">
+            <div class="geser-atas">
+                <span>Geser Jam Tes: <span id="labelGeser">0 menit</span></span>
+                <button id="btnReset" type="button" onclick="resetGeser()">Jam Asli</button>
+            </div>
+            <input id="sliderGeser" type="range" min="-720" max="720" step="1" value="0" oninput="ubahGeser(this.value)">
+        </div>
+    </div>
+
+    <div class="daftar" id="daftarSholat"></div>
+
+    <div class="audio-box">
+        <label for="fileAudio">Pilih File MP3 / WAV Adzan (Opsional):</label>
+        <input id="fileAudio" type="file" accept="audio/*" onchange="gantiAudio(event)">
+    </div>
+</div>
+
+<audio id="audioFilePlayer" src="adzan.mp3" preload="auto"></audio>
+
+<script>
+    const jadwalAwal = [
+        { id: 'subuh', nama: 'Subuh', jam: '04:35', aktif: true },
+        { id: 'dzuhur', nama: 'Dzuhur', jam: '11:55', aktif: true },
+        { id: 'ashar', nama: 'Ashar', jam: '15:15', aktif: true },
+        { id: 'maghrib', nama: 'Maghrib', jam: '17:58', aktif: true },
+        { id: 'isya', nama: 'Isya', jam: '19:08', aktif: true }
+    ];
+
+    let jadwal = JSON.parse(localStorage.getItem('jadwalSholatAlJabbar')) || jadwalAwal;
+    let sistemAktif = false;
+    let menitGeser = 0;
+    let sudahBunyiMenitIni = '';
+    let audioCtx = null;
+    let intervalNada = null;
+    let pakaiFileSendiri = false;
+
+    const audioPlayer = document.getElementById('audioFilePlayer');
+
+    audioPlayer.addEventListener('canplaythrough', () => {
+        if (audioPlayer.duration && !Number.isNaN(audioPlayer.duration)) {
+            pakaiFileSendiri = true;
+        }
+    });
+
+    audioPlayer.addEventListener('error', () => {
+        pakaiFileSendiri = false;
+    });
+
+    function simpanJadwal() {
+        localStorage.setItem('jadwalSholatAlJabbar', JSON.stringify(jadwal));
+    }
+
+    function renderDaftar() {
+        const wadah = document.getElementById('daftarSholat');
+        wadah.innerHTML = '';
+        jadwal.forEach((item, idx) => {
+            const row = document.createElement('div');
+            row.className = 'item-sholat';
+            row.innerHTML = `
+                <div>
+                    <div class="nama-sholat">${item.nama}</div>
+                    <div class="ket-sholat">${item.aktif ? 'Alarm menyala' : 'Alarm mati'}</div>
+                </div>
+                <div class="aksi-sholat">
+                    <input type="time" value="${item.jam}" onchange="ubahJam(${idx}, this.value)">
+                    <input type="checkbox" ${item.aktif ? 'checked' : ''} onchange="ubahAktif(${idx}, this.checked)">
+                </div>
+            `;
+            wadah.appendChild(row);
+        });
+    }
+
+    function ubahJam(idx, nilai) {
+        jadwal[idx].jam = nilai;
+        simpanJadwal();
+    }
+
+    function ubahAktif(idx, centang) {
+        jadwal[idx].aktif = centang;
+        simpanJadwal();
+        renderDaftar();
+    }
+
+    async function siapkanAudio() {
+        const Ctx = window.AudioContext || window.webkitAudioContext;
+        if (!Ctx) return null;
+        if (!audioCtx) audioCtx = new Ctx();
+        if (audioCtx.state === 'suspended') {
+            await audioCtx.resume();
+        }
+        return audioCtx;
+    }
+
+    async function mulaiNadaBawaan() {
+        hentikanNadaBawaan();
+        const ctx = await siapkanAudio();
+        if (!ctx) return;
+
+        const nada = [523.25, 659.25, 783.99, 659.25, 587.33, 523.25];
+        let i = 0;
+
+        const bunyiSatuNada = () => {
+            if (!audioCtx) return;
+            const t = audioCtx.currentTime;
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.type = 'sawtooth';
+            osc.frequency.setValueAtTime(nada[i % nada.length], t);
+
+            gain.gain.setValueAtTime(0.001, t);
+            gain.gain.exponentialRampToValueAtTime(0.45, t + 0.03);
+            gain.gain.exponentialRampToValueAtTime(0.001, t + 0.42);
+
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+            osc.start(t);
+            osc.stop(t + 0.45);
+            i++;
+        };
+
+        bunyiSatuNada();
+        intervalNada = setInterval(bunyiSatuNada, 500);
+    }
+
+    function hentikanNadaBawaan() {
+        if (intervalNada) {
+            clearInterval(intervalNada);
+            intervalNada = null;
+        }
+    }
+
+    async function bunyikanAlarm(label) {
+        await siapkanAudio();
+        hentikanNadaBawaan();
+        audioPlayer.pause();
+        audioPlayer.currentTime = 0;
+
+        document.getElementById('btnStop').style.display = 'block';
+        document.getElementById('status').textContent = `ALARM BUNYI: ${label} (klik Matikan Suara untuk berhenti)`;
+
+        if (pakaiFileSendiri && audioPlayer.src) {
+            audioPlayer.play().catch(() => {
+                mulaiNadaBawaan();
+            });
+        } else {
+            await mulaiNadaBawaan();
+        }
+    }
+
+    function matikanAlarm() {
+        audioPlayer.pause();
+        audioPlayer.currentTime = 0;
+        hentikanNadaBawaan();
+        document.getElementById('btnStop').style.display = 'none';
+        document.getElementById('status').textContent = sistemAktif
+            ? 'Sistem alarm aktif — menunggu jadwal sholat.'
+            : 'Suara dimatikan.';
+    }
+
+    async function toggleAktif() {
+        sistemAktif = !sistemAktif;
+        const btn = document.getElementById('btnAktif');
+        if (sistemAktif) {
+            await siapkanAudio();
+            btn.textContent = 'Alarm Aktif';
+            btn.classList.add('aktif');
+            document.getElementById('status').textContent = 'Sistem alarm aktif! Biarkan halaman ini terbuka.';
+        } else {
+            btn.textContent = 'Aktifkan Alarm';
+            btn.classList.remove('aktif');
+            document.getElementById('status').textContent = 'Sistem alarm dinonaktifkan.';
+        }
+    }
+
+    function gantiAudio(e) {
+        const berkas = e.target.files[0];
+        if (!berkas) return;
+        audioPlayer.src = URL.createObjectURL(berkas);
+        audioPlayer.load();
+        pakaiFileSendiri = true;
+        document.getElementById('status').textContent = `Audio dipilih: ${berkas.name}`;
+    }
+
+    function ubahGeser(nilai) {
+        menitGeser = Number(nilai);
+        const jamAbs = Math.floor(Math.abs(menitGeser) / 60);
+        const mntAbs = Math.abs(menitGeser) % 60;
+        const tanda = menitGeser > 0 ? '+' : '-';
+        document.getElementById('labelGeser').textContent =
+            menitGeser === 0
+                ? '0 menit'
+                : `${tanda}${jamAbs ? jamAbs + 'j ' : ''}${mntAbs}m`;
+        perbaruiJam(true);
+    }
+
+    function resetGeser() {
+        document.getElementById('sliderGeser').value = 0;
+        ubahGeser(0);
+    }
+
+    function waktuSekarang() {
+        return new Date(Date.now() + menitGeser * 60000);
+    }
+
+    function perbaruiJam(dariGeser = false) {
+        const skr = waktuSekarang();
+        const jj = String(skr.getHours()).padStart(2, '0');
+        const mm = String(skr.getMinutes()).padStart(2, '0');
+        const dd = String(skr.getSeconds()).padStart(2, '0');
+        const jamMenit = `${jj}:${mm}`;
+
+        document.getElementById('jam').textContent = `${jj}:${mm}:${dd}`;
+        document.getElementById('tanggal').textContent = skr.toLocaleDateString('id-ID', {
+            weekday: 'long',
+            day: 'numeric',
+            month: 'long',
+            year: 'numeric'
+        });
+
+        if (sistemAktif) {
+            for (const item of jadwal) {
+                if (item.aktif && item.jam === jamMenit && (dariGeser || dd === '00')) {
+                    const kunci = `${skr.toDateString()}-${item.id}-${jamMenit}`;
+                    if (sudahBunyiMenitIni !== kunci) {
+                        sudahBunyiMenitIni = kunci;
+                        bunyikanAlarm(`Waktu Sholat ${item.nama}`);
+                        break;
+                    }
+                }
+            }
+        }
+
+        perbaruiHitungMundur(skr);
+    }
+
+    function perbaruiHitungMundur(skr) {
+        const aktifList = jadwal.filter(j => j.aktif);
+        if (!aktifList.length) {
+            document.getElementById('hitungMundur').textContent = 'Tidak ada jadwal sholat aktif';
+            return;
+        }
+
+        let terdekat = null;
+        let selisihTerkecil = Infinity;
+
+        for (const item of aktifList) {
+            const [h, m] = item.jam.split(':').map(Number);
+            const target = new Date(skr);
+            target.setHours(h, m, 0, 0);
+            if (target <= skr) target.setDate(target.getDate() + 1);
+            const diff = target - skr;
+            if (diff < selisihTerkecil) {
+                selisihTerkecil = diff;
+                terdekat = item;
+            }
+        }
+
+        if (terdekat) {
+            const totDetik = Math.floor(selisihTerkecil / 1000);
+            const j = Math.floor(totDetik / 3600);
+            const m = Math.floor((totDetik % 3600) / 60);
+            const d = totDetik % 60;
+            document.getElementById('hitungMundur').textContent =
+                `Menuju ${terdekat.nama}: ${j} jam ${m} menit ${d} detik`;
+        }
+    }
+
+    renderDaftar();
+    perbaruiJam(false);
+    setInterval(() => perbaruiJam(false), 1000);
+</script>
+</body>
+  </html>
